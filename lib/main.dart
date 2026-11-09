@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
 import 'screens/profile_screen.dart';
+import 'screens/search_screen.dart'; // 1. Impor search_screen.dart
 import 'screens/sign_in_screen.dart';
 
 void main() {
@@ -39,9 +39,8 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
 
-      // Halaman awal aplikasi
-      // home: const ProfileScreen(),
-      home: const SignInScreen(),
+      // Halaman awal aplikasi diubah ke SearchScreen
+      home: const SearchScreen(),
     );
   }
 }
