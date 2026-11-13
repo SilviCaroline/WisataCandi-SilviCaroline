@@ -1,4 +1,3 @@
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -10,29 +9,19 @@ class SignInScreen extends StatefulWidget {
 }
 
 class _SignInScreenState extends State<SignInScreen> {
-  // TODO: 1. Deklarasikan variabel
-  final TextEditingController _usernameController =
-      TextEditingController();
-
-  final TextEditingController _passwordController =
-      TextEditingController();
+  // 1. Deklarasi Variabel
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
   String _errorText = '';
-  bool _isSignedIn = false;
   bool _obscurePassword = true;
 
-  late final TapGestureRecognizer _signUpRecognizer;
+  late final TapGestureRecognizer _signUpRecognizer = TapGestureRecognizer()
+    ..onTap = () {
+      // Handle sign up action
+    };
 
-  @override
-  void initState() {
-    super.initState();
-
-    _signUpRecognizer = TapGestureRecognizer()
-      ..onTap = () {
-        // TODO: Navigasi ke halaman Sign Up
-      };
-  }
-
+  // Bersihkan controller & recognizer untuk mencegah memory leak
   @override
   void dispose() {
     _usernameController.dispose();
@@ -41,51 +30,23 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
-  void _handleSignIn() {
-    final username = _usernameController.text.trim();
-    final password = _passwordController.text;
-
-    setState(() {
-      if (username.isEmpty || password.isEmpty) {
-        _errorText = 'Nama pengguna dan kata sandi wajib diisi';
-        _isSignedIn = false;
-      } else {
-        _errorText = '';
-        _isSignedIn = true;
-      }
-    });
-
-    if (_isSignedIn) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Form berhasil divalidasi'),
-        ),
-      );
-
-      // TODO: Tambahkan proses autentikasi sebenarnya
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // TODO: 2. Pasang AppBar
-      appBar: AppBar(
-        title: const Text('Sign In'),
-      ),
-
-      // TODO: 3. Pasang body
+      //TODO 2: Pasang AppBar
+      appBar: AppBar(title: const Text('Sign In')),
+      //TODO 3: Pasang body
       body: Center(
         child: SingleChildScrollView(
+          //TODO 4: Atur alignment
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Form(
               child: Column(
-                // TODO: 4. Atur alignment
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // TODO: 5. TextFormField nama pengguna
+                  // TODO 5: TextFormField Nama Pengguna
                   TextFormField(
                     controller: _usernameController,
                     decoration: const InputDecoration(
@@ -96,17 +57,18 @@ class _SignInScreenState extends State<SignInScreen> {
 
                   const SizedBox(height: 20),
 
-                  // TODO: 6. TextFormField kata sandi
+                  // TODO 6: TextFormField Kata Sandi
                   TextFormField(
                     controller: _passwordController,
-                    obscureText: _obscurePassword,
+                    obscureText:
+                        _obscurePassword, // Mengatur sensor/teks password
                     decoration: InputDecoration(
                       labelText: 'Kata Sandi',
-                      errorText:
-                          _errorText.isNotEmpty ? _errorText : null,
+                      errorText: _errorText.isNotEmpty ? _errorText : null,
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         onPressed: () {
+                          // Memperbarui UI saat ikon mata ditekan
                           setState(() {
                             _obscurePassword = !_obscurePassword;
                           });
@@ -122,15 +84,17 @@ class _SignInScreenState extends State<SignInScreen> {
 
                   const SizedBox(height: 20),
 
-                  // TODO: 7. ElevatedButton Sign In
+                  // TODO 7: ElevatedButton Sign In
                   ElevatedButton(
-                    onPressed: _handleSignIn,
+                    onPressed: () {
+                      // Logika Sign In
+                    },
                     child: const Text('Sign In'),
                   ),
 
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 16),
 
-                  // TODO: 8. RichText Sign Up
+                  //TODO 8: TextButton Sign Up (alternatif: RichText Sign Up)
                   RichText(
                     text: TextSpan(
                       text: 'Belum punya akun? ',
@@ -145,7 +109,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             color: Colors.blue,
                             decoration: TextDecoration.underline,
                           ),
-                          recognizer: _signUpRecognizer,
+                          recognizer: _signUpRecognizer, // Ini sudah TapGestureRecognizer().onTap = (){}, => ini ada deklarasi variabel di atas
                         ),
                       ],
                     ),

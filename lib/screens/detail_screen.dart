@@ -1,32 +1,31 @@
-
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/candi.dart';
+import '../screens/profile_screen.dart';
+import '../providers/favorite_provider.dart';
+import 'package:provider/provider.dart';
 
 class DetailScreen extends StatelessWidget {
   final Candi candi;
-
-  const DetailScreen({
-    super.key,
-    required this.candi,
-  });
+  const DetailScreen({super.key, required this.candi});
 
   @override
   Widget build(BuildContext context) {
+    // 1. Ambil state provider menggunakan context.watch agar UI melakukan rebuild saat ada perubahan
+    final favoriteProvider = context.watch<FavoriteProvider>();
+
+    // 2. Cek apakah candi ini sudah ada di dalam list favorit
+    // (Sesuaikan 'favoriteList' dengan nama variabel list di FavoriteProvider Anda, 
+    // misal: .contains(candi.name) atau .contains(candi))
+    bool isFavorite = favoriteProvider.isFavorite(candi.name);
+
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
           children: [
-
-            // ======================================
-            // DETAIL HEADER
-            // ======================================
-
-            // Gunakan Stack agar tombol menumpuk
-            // di atas gambar
+            // DetailHeader: Gunakan Stack agar tombol menumpuk di atas gambar
             Stack(
               children: [
-
                 // Anak Pertama: Gambar Utama
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -43,9 +42,7 @@ class DetailScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-
-                // Anak Kedua: Tombol Back Kustom
-                // Melayang di kiri atas gambar
+                // Anak Kedua: Tombol Back Kustom (Melayang di kiri atas gambar)
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -53,246 +50,149 @@ class DetailScreen extends StatelessWidget {
                   ),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Colors.deepPurple[100]?.withValues(
-                        alpha: 0.8,
-                      ),
+                      color: Colors.deepPurple[100]?.withValues(alpha: 0.8),
                       shape: BoxShape.circle,
                     ),
                     child: IconButton(
                       onPressed: () {
                         Navigator.pop(context);
                       },
-                      icon: const Icon(
-                        Icons.arrow_back,
-                      ),
+                      icon: const Icon(Icons.arrow_back),
                     ),
                   ),
                 ),
               ],
             ),
 
-            // ======================================
-            // DETAIL INFO
-            // ======================================
-
+            // DetailInfo
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
                   const SizedBox(height: 16),
-
-                  // Nama Candi dan Tombol Favorit
                   Row(
-                    mainAxisAlignment:
-                        MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: Text(
-                          candi.name,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      Text(
+                        candi.name,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       IconButton(
-                        onPressed: () {},
-                        icon: const Icon(
-                          Icons.favorite_border,
+                        onPressed: () {
+                          context.read<FavoriteProvider>().toggle(candi.name);
+                        },
+                        // icon: const Icon(Icons.favorite_border),
+                        icon: Icon(
+                          isFavorite ? Icons.favorite : Icons.favorite_border,
+                          color: isFavorite ? Colors.red : null,
                         ),
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 16),
-
-                  // Informasi Lokasi
                   Row(
                     children: [
-                      const Icon(
-                        Icons.place,
-                        color: Colors.red,
-                      ),
-
+                      const Icon(Icons.place, color: Colors.red),
                       const SizedBox(width: 8),
-
                       const SizedBox(
                         width: 70,
                         child: Text(
                           'Lokasi',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
-
-                      Expanded(
-                        child: Text(
-                          ': ${candi.location}',
-                        ),
-                      ),
+                      Text(': ${candi.location}'),
                     ],
                   ),
-
-                  // Informasi Tahun Dibangun
                   Row(
                     children: [
-                      const Icon(
-                        Icons.calendar_month,
-                        color: Colors.blue,
-                      ),
-
+                      const Icon(Icons.calendar_month, color: Colors.blue),
                       const SizedBox(width: 8),
-
                       const SizedBox(
                         width: 70,
                         child: Text(
                           'Dibangun',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
-
-                      Expanded(
-                        child: Text(
-                          ': ${candi.built}',
-                        ),
-                      ),
+                      Text(': ${candi.built}'),
                     ],
                   ),
-
-                  // Informasi Tipe Candi
                   Row(
                     children: [
-                      const Icon(
-                        Icons.house,
-                        color: Colors.green,
-                      ),
-
+                      const Icon(Icons.house, color: Colors.green),
                       const SizedBox(width: 8),
-
                       const SizedBox(
                         width: 70,
                         child: Text(
                           'Tipe',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
-
-                      Expanded(
-                        child: Text(
-                          ': ${candi.type}',
-                        ),
-                      ),
+                      Text(': ${candi.type}'),
                     ],
                   ),
-
                   const SizedBox(height: 16),
-
-                  Divider(
-                    color: Colors.deepPurple.shade100,
-                  ),
-
+                  Divider(color: Colors.deepPurple.shade100),
                   const SizedBox(height: 16),
-
-                  // Judul Deskripsi
                   const Text(
                     'Deskripsi',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
-
                   const SizedBox(height: 16),
-
-                  // Isi Deskripsi
-                  Text(
-                    candi.description,
-                  ),
+                  Text(candi.description),
                 ],
               ),
             ),
 
-            // ======================================
-            // DETAIL GALLERY
-            // ======================================
-
+            // DetailGallery
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
-                  Divider(
-                    color: Colors.deepPurple.shade100,
-                  ),
-
+                  Divider(color: Colors.deepPurple.shade100),
                   const Text(
                     'Galeri',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
-
                   const SizedBox(height: 10),
-
-                  // Menampilkan daftar gambar
                   SizedBox(
                     height: 100,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
                       itemCount: candi.imageUrls.length,
-
                       itemBuilder: (context, index) {
                         return Padding(
-                          padding: const EdgeInsets.only(
-                            right: 8,
-                          ),
+                          padding: const EdgeInsets.only(right: 8),
                           child: GestureDetector(
                             onTap: () {},
-
                             child: Container(
                               decoration: BoxDecoration(
-                                borderRadius:
-                                    BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: Colors.deepPurple.shade100,
                                   width: 2,
                                 ),
                               ),
-
                               child: ClipRRect(
-                                borderRadius:
-                                    BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(10),
                                 child: CachedNetworkImage(
-                                  imageUrl:
-                                      candi.imageUrls[index],
+                                  imageUrl: candi.imageUrls[index],
                                   width: 120,
                                   height: 120,
                                   fit: BoxFit.cover,
-
-                                  placeholder: (context, url) =>
-                                      Container(
+                                  placeholder: (context, url) => Container(
                                     width: 120,
                                     height: 120,
                                     color: Colors.deepPurple[50],
                                   ),
-
-                                  errorWidget:
-                                      (context, url, error) =>
-                                          const Icon(
-                                    Icons.error,
-                                  ),
+                                  errorWidget: (context, url, error) =>
+                                      const Icon(Icons.error),
                                 ),
                               ),
                             ),
@@ -301,21 +201,25 @@ class DetailScreen extends StatelessWidget {
                       },
                     ),
                   ),
-
                   const SizedBox(height: 4),
-
                   const Text(
                     'Tap untuk memperbesar',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.black54,
-                    ),
+                    style: TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                 ],
               ),
             ),
           ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const ProfileScreen()),
+          );
+        },
+        child: const Icon(Icons.person),
       ),
     );
   }

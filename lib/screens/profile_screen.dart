@@ -1,6 +1,9 @@
-
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../widgets/profile_info_item.dart';
+import '../providers/favorite_provider.dart';
+import '../providers/auth_provider.dart';
+import '../screens/sign_in_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -10,167 +13,154 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  // TODO: 1. Deklarasikan variabel yang dibutuhkan
-  bool isSignedIn = false;
+  // 1. Deklarasi variabel state
   String fullName = '';
   String userName = '';
   int favoriteCandiCount = 0;
+  final counter = ValueNotifier<int>(0);
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // ======================================
-            // TODO: 2. ProfileHeader (foto profil)
-            // ======================================
-
-            SizedBox(
-              height: 250,
-              child: Stack(
-                children: [
-                  Container(
-                    height: 200,
-                    width: double.infinity,
-                    color: Colors.deepPurple,
-                  ),
-
-                  Align(
-                    alignment: Alignment.topCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                        top: 200 - 50,
-                      ),
-                      child: Stack(
-                        alignment: Alignment.bottomRight,
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: Colors.deepPurple,
-                                width: 2,
-                              ),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const CircleAvatar(
-                              radius: 50,
-                              backgroundImage: AssetImage(
-                                'images/placeholder_image.png',
-                              ),
-                            ),
-                          ),
-
-                          if (isSignedIn)
-                            IconButton(
-                              onPressed: () {},
-                              icon: Icon(
-                                Icons.camera_alt,
-                                color: Colors.deepPurple[50],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            // ======================================
-            // TODO: 3. ProfileInfo
-            // REFACTORING MENGGUNAKAN ProfileInfoItem
-            // ======================================
-
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-              ),
-              child: Column(
-                children: [
-                  // Informasi Pengguna
-                  ProfileInfoItem(
-                    icon: Icons.lock,
-                    label: 'Pengguna',
-                    value: userName,
-                    iconColor: Colors.amber,
-                  ),
-
-                  const SizedBox(height: 4),
-
-                  // Informasi Nama
-                  ProfileInfoItem(
-                    icon: Icons.person,
-                    label: 'Nama',
-                    value: fullName,
-                    showEditIcon: isSignedIn,
-                    onEditPressed: () =>
-                        debugPrint('Icon edit ditekan'),
-                    iconColor: Colors.blue,
-                  ),
-
-                  const SizedBox(height: 4),
-
-                  // Informasi Favorit
-                  ProfileInfoItem(
-                    icon: Icons.favorite,
-                    label: 'Favorit',
-                    value: favoriteCandiCount > 0
-                        ? '$favoriteCandiCount'
-                        : '',
-                    iconColor: Colors.red,
-                  ),
-
-                  // ==================================
-                  // TODO: 4. ProfileActions
-                  // Tombol Sign In dan Sign Out
-                  // ==================================
-
-                  const SizedBox(height: 4),
-
-                  Divider(
-                    color: Colors.deepPurple[100],
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  isSignedIn
-                      ? TextButton(
-                          onPressed: signOut,
-                          child: const Text('Sign Out'),
-                        )
-                      : TextButton(
-                          onPressed: signIn,
-                          child: const Text('Sign In'),
-                        ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+  // TODO: 5. Implementasi fungsi signIn
+  void _signIn() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const SignInScreen()),
     );
   }
 
-  // ======================================
-  // TODO: 5. Implementasi fungsi signIn
-  // ======================================
-
-  void signIn() {
+  // TODO: 6. Implementasi fungsi signOut
+  void signOut() {
+    // ignore: invalid_use_of_protected_member
     setState(() {
-      isSignedIn = !isSignedIn;
+      // isSignedIn = !isSignedIn;
     });
   }
 
-  // ======================================
-  // TODO: 6. Implementasi fungsi signOut
-  // ======================================
+  @override
+  Widget build(BuildContext context) {
+    // Mengambil jumlah favorit secara real-time menggunakan Provider di dalam build()
+    // Catatan: Sesuaikan '.favoriteList.length' atau '.count' dengan isi property di FavoriteProvider Anda
+    final favoriteCount = context.watch<FavoriteProvider>().count;
 
-  void signOut() {
-    setState(() {
-      isSignedIn = !isSignedIn;
-    });
+    // ProfileScreen, di dalam build()
+    final auth = context.watch<AuthProvider>();
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          Container(
+            height: 200,
+            width: double.infinity,
+            color: Colors.deepPurple,
+          ),
+          SingleChildScrollView(
+            child: Column(
+              children: [
+                // 2. ProfileHeader (Foto Profil)
+                Padding(
+                  padding: const EdgeInsets.only(top: 130),
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: Stack(
+                      alignment: Alignment.bottomRight,
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: Colors.deepPurple,
+                              width: 2,
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const CircleAvatar(
+                            radius: 50,
+                            backgroundImage: AssetImage(
+                              'images/placeholder_image.png',
+                            ),
+                          ),
+                        ),
+                        if (auth.isSignedIn)
+                          IconButton(
+                            onPressed: () {},
+                            icon: const Icon(
+                              Icons.camera_alt,
+                              color: Colors.deepPurple,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // 3. ProfileInfo (Info Pengguna)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    children: [
+                      // Baris Pengguna / Username
+                      ProfileInfoItem(
+                        icon: Icons.lock,
+                        label: 'Pengguna',
+                        value: userName,
+                        iconColor: Colors.amber,
+                      ),
+
+                      const SizedBox(height: 10),
+                      Divider(color: Colors.deepPurple[100]),
+                      const SizedBox(height: 10),
+
+                      ProfileInfoItem(
+                        icon: Icons.person,
+                        label: 'Nama',
+                        value: fullName,
+                        showEditIcon: auth.isSignedIn,
+                        onEditPressed: () => debugPrint('Icon edit ditekan'),
+                        iconColor: Colors.blue,
+                      ),
+
+                      const SizedBox(height: 10),
+                      Divider(color: Colors.deepPurple[100]),
+                      const SizedBox(height: 10),
+
+                      // Baris Favorit menggunakan data dari Provider
+                      ProfileInfoItem(
+                        icon: Icons.favorite,
+                        label: 'Favorit',
+                        value: favoriteCount > 0 ? '$favoriteCount' : '0',
+                        iconColor: Colors.red,
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // TODO: 4. Buat ProfileActions (tombol sign in/out)
+                      Divider(color: Colors.deepPurple[100]),
+                      const SizedBox(height: 20),
+                      // ganti isSignedIn dengan auth.isSignedIn
+                      auth.isSignedIn
+                          ? TextButton(
+                              onPressed: () =>
+                                  context.read<AuthProvider>().signOut(),
+                              child: const Text(
+                                'Sign Out',
+                                style: TextStyle(color: Colors.red),
+                              ),
+                            )
+                          : TextButton(
+                              onPressed: _signIn,
+                              child: const Text(
+                                'Sign In',
+                                style: TextStyle(color: Colors.green),
+                              ),
+                            ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
