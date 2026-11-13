@@ -1,8 +1,4 @@
 import 'package:flutter/material.dart';
-import 'screens/detail_screen.dart';
-import 'data/candi_data.dart';
-import 'screens/profile_screen.dart';
-import 'screens/search_screen.dart';
 import 'screens/sign_in_screen.dart';
 import 'package:provider/provider.dart';
 import 'providers/favorite_provider.dart';
@@ -43,12 +39,10 @@ class MyApp extends StatelessWidget {
           .copyWith(primary: Colors.deepPurple, surface: Colors.deepPurple[50]),
         useMaterial3: true,
       ),
-      // home: DetailScreen(candi: candiList[0]),
-      // home: ProfileScreen(),
-      // home: SignInScreen(),
-      home: SearchScreen(),
+
+      // Halaman awal aplikasi
+      // home: const ProfileScreen(),
+      home: const SignInScreen(),
     );
   }
 }
-
-
