@@ -1,10 +1,6 @@
-
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import 'package:wisata_candi_silvi_caroline/providers/auth_provider.dart';
-import 'package:wisata_candi_silvi_caroline/screens/home_screen.dart';
+import '../providers/auth_provider.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -14,28 +10,42 @@ class SignInScreen extends StatefulWidget {
 }
 
 class _SignInScreenState extends State<SignInScreen> {
-  // 1. Deklarasi Variabel
-  final TextEditingController _usernameController =
-      TextEditingController();
-
-  final TextEditingController _passwordController =
-      TextEditingController();
+  final _usernameController = TextEditingController();
+  final _passwordController = TextEditingController();
 
   String _errorText = '';
   bool _obscurePassword = true;
+  bool _busy = false;
 
-  late final TapGestureRecognizer _signUpRecognizer =
-      TapGestureRecognizer()
-        ..onTap = () {
-          // Handle sign up action
-        };
+  // Navigasi menuju halaman Sign Up
+  Future<void> _openSignUp() async {
+    final result = await Navigator.pushNamed<dynamic>(
+      context,
+      '/signup',
+    );
 
-  // 2. Fungsi Sign In
-  void _handleSignIn() {
+    if (!mounted || result is! String) return;
+
+    setState(() {
+      _usernameController.text = result;
+      _passwordController.clear();
+      _errorText = '';
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Pendaftaran berhasil. Silakan Sign In.',
+        ),
+      ),
+    );
+  }
+
+  // Fungsi Sign In
+  Future<void> _signIn() async {
     final username = _usernameController.text.trim();
     final password = _passwordController.text;
 
-    // Validasi username dan password
     if (username.isEmpty || password.isEmpty) {
       setState(() {
         _errorText =
@@ -44,118 +54,152 @@ class _SignInScreenState extends State<SignInScreen> {
       return;
     }
 
-    // Menghapus pesan error
     setState(() {
+      _busy = true;
       _errorText = '';
     });
 
-    // Menyimpan status login menggunakan AuthProvider
-    context.read<AuthProvider>().signIn(username);
+    try {
+      final success = await context
+          .read<AuthProvider>()
+          .signIn(username, password);
 
-    // Berpindah ke halaman HomeScreen
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const HomeScreen(),
-      ),
-    );
+      if (!mounted) return;
+
+      if (!success) {
+        setState(() {
+          _errorText =
+              'Akun belum terdaftar atau data login salah.';
+        });
+        return;
+      }
+
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        '/',
+        (route) => false,
+      );
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _errorText = 'Gagal membaca data pengguna.';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+        });
+      }
+    }
   }
 
-  // 3. Bersihkan controller dan recognizer
   @override
   void dispose() {
     _usernameController.dispose();
     _passwordController.dispose();
-    _signUpRecognizer.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // TODO 2: Pasang AppBar
       appBar: AppBar(
         title: const Text('Sign In'),
       ),
 
-      // TODO 3: Pasang body
       body: Center(
         child: SingleChildScrollView(
-          // TODO 4: Atur alignment
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Form(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // TODO 5: TextFormField Nama Pengguna
-                  TextFormField(
-                    controller: _usernameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Nama Pengguna',
-                      border: OutlineInputBorder(),
+          padding: const EdgeInsets.all(16),
+
+          child: Form(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Nama Pengguna
+                TextFormField(
+                  controller: _usernameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Nama Pengguna',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Kata Sandi
+                TextFormField(
+                  controller: _passwordController,
+                  obscureText: _obscurePassword,
+                  decoration: InputDecoration(
+                    labelText: 'Kata Sandi',
+                    border: const OutlineInputBorder(),
+                    errorText: _errorText.isEmpty
+                        ? null
+                        : _errorText,
+                    errorMaxLines: 3,
+
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        setState(() {
+                          _obscurePassword =
+                              !_obscurePassword;
+                        });
+                      },
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
                     ),
                   ),
+                ),
 
-                  const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-                  // TODO 6: TextFormField Kata Sandi
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: _obscurePassword,
-                    decoration: InputDecoration(
-                      labelText: 'Kata Sandi',
-                      errorText:
-                          _errorText.isNotEmpty ? _errorText : null,
-                      border: const OutlineInputBorder(),
-                      suffixIcon: IconButton(
-                        onPressed: () {
-                          setState(() {
-                            _obscurePassword = !_obscurePassword;
-                          });
+                // Tombol Sign In
+                ElevatedButton(
+                  onPressed: _busy ? null : _signIn,
+                  child: const Text('Sign In'),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Tombol menuju Sign Up
+                const Text(
+                  'Belum punya akun?',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.deepPurple,
+                  ),
+                ),
+
+                TextButton(
+                  onPressed: _busy ? null : _openSignUp,
+                  child: const Text(
+                    'Daftar di sini.',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.blue,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
+
+                // Kembali ke halaman utama
+                TextButton(
+                  onPressed: _busy
+                      ? null
+                      : () {
+                          Navigator.pushNamedAndRemoveUntil(
+                            context,
+                            '/',
+                            (route) => false,
+                          );
                         },
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_off
-                              : Icons.visibility,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // TODO 7: ElevatedButton Sign In
-                  ElevatedButton(
-                    onPressed: _handleSignIn,
-                    child: const Text('Sign In'),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // TODO 8: RichText Sign Up
-                  RichText(
-                    text: TextSpan(
-                      text: 'Belum punya akun? ',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Colors.deepPurple,
-                      ),
-                      children: [
-                        TextSpan(
-                          text: 'Daftar di sini.',
-                          style: const TextStyle(
-                            color: Colors.blue,
-                            decoration: TextDecoration.underline,
-                          ),
-                          recognizer: _signUpRecognizer,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                  child: const Text('Lanjut tanpa masuk'),
+                ),
+              ],
             ),
           ),
         ),
